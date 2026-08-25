@@ -27,4 +27,6 @@ const createCheckout = async (preferenceItems) => {
     return preferenceResponse //TODO: format return
 }
 
-export default { createCheckout }
+module.exports = {
+    createCheckout,
+};

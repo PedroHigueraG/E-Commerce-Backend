@@ -1,24 +1,16 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { sequelize } = require('./models'); // Imports the Sequelize instance and models
+const { sequelize } = require('./models');
+const routes = require('./routes');
 
 const app = express();
 
 // --- Middleware ---
-// Enable CORS for your React frontend
 app.use(cors());
-
-// Parse incoming JSON requests (needed for auth and checkout)
 app.use(express.json());
+app.use('/api', routes); 
 
-// --- Routes ---
-// We will create these route files next
-// TODO: Rutas separadas en un solo archivo para mantener el código organizado -> index en routes
-app.use('/api/auth', require('./routes/authRoutes'));
-app.use('/api/products', require('./routes/productRoutes'));
-app.use('/api/orders', require('./routes/orderRoutes'));
-app.use('/api/webhooks', require('./routes/webhookRoutes'));
 
 // --- Basic Health Check Route ---
 app.get('/', (req, res) => {
@@ -28,7 +20,7 @@ app.get('/', (req, res) => {
 // --- Database Sync & Server Initialization ---
 const PORT = process.env.PORT || 5000;
 
-// Sync Sequelize models with the database
+// --- Sync Sequelize models with the database ---
 sequelize.sync({ alter: true }) // 'alter: true' safely updates tables to match models
   .then(() => {
     console.log('✅ Database synchronized successfully.');

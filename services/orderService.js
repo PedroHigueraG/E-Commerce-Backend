@@ -1,5 +1,5 @@
 const { Order, OrderItem, Product } = require('../models');
-const { findById } = require('repositories/productRepository')
+const { findById } = require('../repositories/productRepository')
 const gatewayClient = require('../infrastructure/payment/mercadoPagoClient')
 
 const createCheckout = async (body, user) => {
@@ -56,4 +56,6 @@ const createCheckout = async (body, user) => {
     };
 }
 
-export default {createCheckout};
+module.exports = {
+    createCheckout,
+};

@@ -1,4 +1,4 @@
-import {Product} from "../models";
+const { Product } = require('../models');
 
 const findById = async (id) => {
     const product = await Product.findByPk(id);
@@ -9,6 +9,6 @@ const findById = async (id) => {
     return product;
 }
 
-export default {
+module.exports = {
     findById,
-}
+};
