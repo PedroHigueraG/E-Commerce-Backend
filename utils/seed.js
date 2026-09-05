@@ -1,4 +1,5 @@
-const { sequelize, Product } = require('../models');
+const { sequelize } = require('../config/dbConnection');
+const { Product } = require('../models/Product');
 
 const seedProducts = async () => {
   try {
