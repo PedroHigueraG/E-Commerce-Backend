@@ -1,5 +1,5 @@
 const { MercadoPagoConfig, Payment } = require('mercadopago');
-const { Order } = require('../models');
+const { Order } = require('../models/Order');
 
 // Initialize the MercadoPago v2 client
 const client = new MercadoPagoConfig({ 

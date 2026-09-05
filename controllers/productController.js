@@ -1,4 +1,4 @@
-const { Product } = require('../models');
+const { Product } = require('../models/Product');
 
 // Get all products for the catalog
 const getAllProducts = async (req, res) => {
