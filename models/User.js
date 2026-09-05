@@ -1,7 +1,8 @@
-const { DataTypes } = require('sequelize');
+const { DataTypes, Model } = require('sequelize');
 
-module.exports = (sequelize) => {
-  const User = sequelize.define('User', {
+const USER_TABLE = 'users';
+
+const userSchema = {
     id: {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
@@ -22,13 +23,29 @@ module.exports = (sequelize) => {
     password_hash: {
       type: DataTypes.STRING(255),
       allowNull: false,
-    },
-  }, {
-    tableName: 'users',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: false, // We only track creation time for users based on our schema
-  });
+    }
+}
 
-  return User;
-};
+class User extends Model {
+
+  static associate(models) {
+
+    User.hasMany(models.Order, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+    User.hasMany(models.Cart, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+
+  }
+
+  static config(sequelize) {
+    return {
+      sequelize,
+      tableName: USER_TABLE,
+      modelName: 'User',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+    };
+  }
+
+}
+
+module.exports = { User, userSchema, USER_TABLE };

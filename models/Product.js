@@ -1,7 +1,8 @@
-const { DataTypes } = require('sequelize');
+const { DataTypes, Model } = require('sequelize');
 
-module.exports = (sequelize) => {
-  const Product = sequelize.define('Product', {
+const PRODUCT_TABLE = 'products';
+
+const productSchema = {
     id: {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
@@ -25,13 +26,28 @@ module.exports = (sequelize) => {
       type: DataTypes.INTEGER,
       allowNull: false,
       defaultValue: 0,
-    },
-  }, {
-    tableName: 'products',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: false,
-  });
+    }
+}
 
-  return Product;
-};
+class Product extends Model {
+
+  static associate(models) {
+
+    Product.hasMany(models.Cart, { foreignKey: 'product_id', onDelete: 'RESTRICT' });
+
+  }
+
+  static config(sequelize) {
+    return {
+      sequelize,
+      tableName: PRODUCT_TABLE,
+      modelName: 'Product',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+    };
+  }
+
+}
+
+module.exports = { Product, productSchema, PRODUCT_TABLE };

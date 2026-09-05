@@ -1,12 +1,30 @@
-// models/OrderItem.js
-const { DataTypes } = require('sequelize');
+const { DataTypes, Model } = require('sequelize');
+const { USER_TABLE } = require('./User');
+const { PRODUCT_TABLE } = require('./Product');
 
-module.exports = (sequelize) => {
-  const OrderItem = sequelize.define('OrderItem', {
+const ORDER_ITEM_TABLE = 'order_items';
+
+const orderItemSchema = {
     id: {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
+    },
+    user_id: {
+      type: DataTypes.UUID,
+      onDelete: 'RESTRICT', 
+      references: {
+        model: USER_TABLE,
+        key: 'id',
+      }
+    },
+    product_id: {
+      type: DataTypes.UUID,
+      onDelete: 'RESTRICT',
+      references: {
+        model: PRODUCT_TABLE,
+        key: 'id',
+      }
     },
     quantity: {
       type: DataTypes.INTEGER,
@@ -16,11 +34,29 @@ module.exports = (sequelize) => {
     price_at_purchase: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
-    },
-  }, {
-    tableName: 'order_items',
-    timestamps: false, // Junction tables typically don't need timestamps
-  });
+    }
+}
 
-  return OrderItem;
-};
+class OrderItem extends Model {
+
+  static associate(models) {
+
+    OrderItem.belongsTo(models.User, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+    OrderItem.belongsTo(models.Product, { foreignKey: 'product_id', onDelete: 'RESTRICT' });
+
+  }
+
+  static config(sequelize) {
+    return {
+      sequelize,
+      tableName: ORDER_ITEM_TABLE,
+      modelName: 'OrderItem',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+    };
+  }
+
+}
+
+module.exports = { OrderItem, orderItemSchema, ORDER_ITEM_TABLE };

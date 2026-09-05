@@ -1,12 +1,21 @@
-// models/Order.js
-const { DataTypes } = require('sequelize');
+const { DataTypes, Model } = require('sequelize');
+const { USER_TABLE } = require('./User');
 
-module.exports = (sequelize) => {
-  const Order = sequelize.define('Order', {
+const ORDER_TABLE = 'orders';
+
+const orderSchema = {
     id: {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
+    },
+    user_id: {
+      type: DataTypes.UUID,
+      onDelete: 'RESTRICT', 
+      references: {
+        model: USER_TABLE,
+        key: 'id',
+      }
     },
     total_amount: {
       type: DataTypes.DECIMAL(10, 2),
@@ -22,13 +31,28 @@ module.exports = (sequelize) => {
     },
     mp_payment_id: {
       type: DataTypes.STRING(255),
-    },
-  }, {
-    tableName: 'orders',
-    timestamps: true,
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-  });
+    }
+}
 
-  return Order;
-};
+class Order extends Model {
+
+  static associate(models) {
+
+    Order.belongsTo(models.User, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+
+  }
+
+  static config(sequelize) {
+    return {
+      sequelize,
+      tableName: ORDER_TABLE,
+      modelName: 'Order',
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+    };
+  }
+
+}
+
+module.exports = { Order, orderSchema, ORDER_TABLE };
