@@ -1,6 +1,3 @@
-const { Order } = require('../models/Order');
-const { OrderItem } = require('../models/OrderItem');
-const { Product} = require('../models/Product');
 const orderService = require('../services/orderService');
 
 const createCheckout = async (req, res) => {

@@ -1,6 +1,7 @@
-const { Product } = require('../models');
+const { Product } = require('../models/Product');
 
-const findById = async (id) => {
+const findProductById = async (id) => {
+    
     const product = await Product.findByPk(id);
 
     // TODO: review error propagation
@@ -10,5 +11,5 @@ const findById = async (id) => {
 }
 
 module.exports = {
-    findById,
+    findProductById,
 };
