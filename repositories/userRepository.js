@@ -16,8 +16,6 @@ const findUserByEmail = async (email) => {
 
     const user = await User.findOne({ where: { email } });
     
-    if (!user) throw new Error(`User with email ${email} not found`);
-
     return user;
 
 }
