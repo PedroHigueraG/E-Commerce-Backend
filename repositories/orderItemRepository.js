@@ -8,7 +8,7 @@ const createOrderItem = async (params) => {
 
 }
 
-const findOrderItemById = async (id) => {
+const getOrderItemById = async (id) => {
 
     const orderItem = await OrderItem.findByPk(id);
 
@@ -20,5 +20,5 @@ const findOrderItemById = async (id) => {
 
 module.exports = {
     createOrderItem,
-    findOrderItemById,
+    getOrderItemById,
 };

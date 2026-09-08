@@ -34,6 +34,7 @@ class Product extends Model {
   static associate(models) {
 
     Product.hasMany(models.Cart, { foreignKey: 'product_id', onDelete: 'RESTRICT' });
+    Product.hasMany(models.OrderItem, { foreignKey: 'product_id', onDelete: 'RESTRICT' });
 
   }
 

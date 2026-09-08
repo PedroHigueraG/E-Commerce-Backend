@@ -39,6 +39,7 @@ class Order extends Model {
   static associate(models) {
 
     Order.belongsTo(models.User, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+    Order.hasMany(models.OrderItem, { foreignKey: 'order_id', onDelete: 'RESTRICT' });
 
   }
 

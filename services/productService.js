@@ -12,7 +12,7 @@ const getAllProducts = async () => {
 const getProductById = async (params) => {
 
     const { id } = params;
-    const product = await productRepository.findProductById(id);
+    const product = await productRepository.getProductById(id);
 
     if (!product) throw new AppError(`Product not found`, 404);
 

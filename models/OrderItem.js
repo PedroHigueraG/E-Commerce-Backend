@@ -1,5 +1,5 @@
 const { DataTypes, Model } = require('sequelize');
-const { USER_TABLE } = require('./User');
+const { ORDER_TABLE } = require('./Order');
 const { PRODUCT_TABLE } = require('./Product');
 
 const ORDER_ITEM_TABLE = 'order_items';
@@ -10,11 +10,11 @@ const orderItemSchema = {
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
     },
-    user_id: {
+    order_id: {
       type: DataTypes.UUID,
       onDelete: 'RESTRICT', 
       references: {
-        model: USER_TABLE,
+        model: ORDER_TABLE,
         key: 'id',
       }
     },
@@ -41,7 +41,7 @@ class OrderItem extends Model {
 
   static associate(models) {
 
-    OrderItem.belongsTo(models.User, { foreignKey: 'user_id', onDelete: 'RESTRICT' });
+    OrderItem.belongsTo(models.Order, { foreignKey: 'order_id', onDelete: 'RESTRICT' });
     OrderItem.belongsTo(models.Product, { foreignKey: 'product_id', onDelete: 'RESTRICT' });
 
   }
