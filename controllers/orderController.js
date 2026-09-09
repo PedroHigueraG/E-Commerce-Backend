@@ -13,7 +13,11 @@ const createCheckout = async (req, res) => {
 
   } catch (error) {
 
-    res.status(500).json({ message: 'Checkout error', error: error.message });
+    if (error.isOperational) {
+      res.status(error.statusCode).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Checkout error', error: error.message });
+    }
 
   }
 };
