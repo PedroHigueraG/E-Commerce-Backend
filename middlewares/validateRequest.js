@@ -7,13 +7,7 @@ const validateRequest = (schema) => (req, res, next) => {
     });
     next();
   } catch (error) {
-
-    console.log(error.issues);
-    return res.status(400).json({
-      status: 'error',
-      message: 'Invalid request payload',
-      errors: error.issues.map(e => ({ path: e.path.join('.'), message: e.message }))
-    });
+    next(error);
   }
 };
 

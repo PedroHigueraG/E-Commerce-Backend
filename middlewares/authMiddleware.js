@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const AppError = require('../utils/appError');
 
 const verifyToken = (req, res, next) => {
   // 1. Grab the token from the request header
@@ -6,7 +7,7 @@ const verifyToken = (req, res, next) => {
 
   // 2. Check if the header exists and is formatted correctly (Bearer token)
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Access denied. No valid token provided.' });
+    return next(new AppError('Access denied. No valid token provided.', 401));
   }
 
   try {
@@ -22,7 +23,7 @@ const verifyToken = (req, res, next) => {
     // 6. Move on to the actual controller function
     next();
   } catch (error) {
-    res.status(401).json({ message: 'Invalid or expired token.' });
+    next(new AppError('Invalid or expired token.', 401));
   }
 };
 
