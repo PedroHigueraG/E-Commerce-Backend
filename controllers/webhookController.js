@@ -1,32 +1,26 @@
-const { MercadoPagoConfig, Payment } = require('mercadopago');
-const { Order } = require('../models/Order');
+const orderService = require('../services/orderService');
+const gatewayClient = require('../infrastructure/payment/mercadoPagoClient');
 
-// Initialize the MercadoPago v2 client
-const client = new MercadoPagoConfig({ 
-  accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN 
-});
-
-// Listen for MercadoPago Webhooks (Updated for v2)
+// Listen for MercadoPago Webhooks
 const handleWebhook = async (req, res) => {
   try {
-    const paymentId = req.query.id || req.body.data?.id;
-    const topic = req.query.topic || req.body.type;
+    const paymentId = req.query['data.id'] || req.query.id || req.body?.data?.id;
+    const topic = req.query.topic || req.body?.type;
 
-    if (topic === 'payment' && paymentId) {
-      // Fetch payment details using v2 Payment class
-      const payment = new Payment(client);
-      const paymentInfo = await payment.get({ id: paymentId });
-      
-      if (paymentInfo.status === 'approved') {
-        const preferenceId = paymentInfo.order.id; 
-        
-        await Order.update(
-          { status: 'approved', mp_payment_id: paymentId },
-          { where: { mp_preference_id: preferenceId } }
-        );
-        
-        console.log(`✅ Payment ${paymentId} approved and order updated!`);
-      }
+    const isValidSignature = gatewayClient.verifyWebhookSignature({
+      xSignature: req.headers['x-signature'],
+      xRequestId: req.headers['x-request-id'],
+      dataId: paymentId,
+    });
+
+    if (!isValidSignature) {
+      return res.status(401).json({ message: 'Invalid webhook signature' });
+    }
+
+    const isPaymentEvent = topic === 'payment' || topic === 'payment.created' || topic === 'payment.updated';
+
+    if (isPaymentEvent && paymentId) {
+      await orderService.processPaymentWebhook(paymentId);
     }
 
     res.status(200).send('Webhook received');

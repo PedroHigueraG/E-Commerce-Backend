@@ -70,6 +70,15 @@ const deleteCart = async (id, userId) => {
 
 }
 
+const clearCartByUserId = async (userId, options = {}) => {
+
+    await Cart.destroy({
+        where: { user_id: userId },
+        ...options,
+    });
+
+}
+
 module.exports = {
     createCart,
     findCartByUserId,
@@ -77,4 +86,5 @@ module.exports = {
     findCartItemByIdAndUser,
     updateCart,
     deleteCart,
+    clearCartByUserId,
 };

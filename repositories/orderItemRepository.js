@@ -1,18 +1,35 @@
 const { OrderItem } = require('../models/OrderItem');
 
-const createOrderItem = async (params) => {
+const createOrderItem = async (params, options = {}) => {
 
-    const orderItem = await OrderItem.create(params);
+    const orderItem = await OrderItem.create(params, options);
 
     return orderItem;
 
 }
 
-const getOrderItemById = async (id) => {
+const createOrderItemsBulk = async (items, options = {}) => {
 
-    const orderItem = await OrderItem.findByPk(id);
+    const orderItems = await OrderItem.bulkCreate(items, options);
 
-    if (!orderItem) throw new Error(`Order Item ${id} not found`);
+    return orderItems;
+
+}
+
+const findOrderItemsByOrderId = async (orderId, options = {}) => {
+
+    const orderItems = await OrderItem.findAll({
+        where: { order_id: orderId },
+        ...options,
+    });
+
+    return orderItems;
+
+}
+
+const getOrderItemById = async (id, options = {}) => {
+
+    const orderItem = await OrderItem.findByPk(id, options);
 
     return orderItem;
 
@@ -20,5 +37,7 @@ const getOrderItemById = async (id) => {
 
 module.exports = {
     createOrderItem,
+    createOrderItemsBulk,
+    findOrderItemsByOrderId,
     getOrderItemById,
 };

@@ -8,9 +8,16 @@ const getAllProducts = async () => {
 
 }
 
-const getProductById = async (id) => {
+const getProductById = async (id, options = {}) => {
     
-    const product = await Product.findByPk(id);
+    const product = await Product.findByPk(id, options);
+
+    return product;
+}
+
+const updateProductStock = async (product, newStock, options = {}) => {
+
+    await product.update({ stock: newStock }, options);
 
     return product;
 }
@@ -18,4 +25,5 @@ const getProductById = async (id) => {
 module.exports = {
     getAllProducts,
     getProductById,
+    updateProductStock,
 };

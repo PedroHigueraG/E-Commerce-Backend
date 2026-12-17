@@ -1,18 +1,23 @@
 const { Order } = require('../models/Order');
 
-const createOrder = async (params) => {
+const createOrder = async (params, options = {}) => {
 
-    const order = await Order.create(params);
+    const order = await Order.create(params, options);
 
     return order;
 
 }
 
-const findOrderById = async (id) => {
+const findOrderById = async (id, options = {}) => {
 
-    const order = await Order.findByPk(id);
+    const order = await Order.findByPk(id, options);
 
-    if (!order) throw new Error(`Order ${id} not found`);
+    return order;
+}
+
+const updateOrder = async (order, params, options = {}) => {
+
+    await order.update(params, options);
 
     return order;
 }
@@ -20,4 +25,5 @@ const findOrderById = async (id) => {
 module.exports = {
     createOrder,
     findOrderById,
+    updateOrder,
 };
