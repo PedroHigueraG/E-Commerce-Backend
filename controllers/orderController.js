@@ -2,7 +2,7 @@ const orderService = require('../services/orderService');
 
 const createCheckout = async (req, res) => {
   try {
-    // TODO: Params validation
+    
     const response = await orderService.createCheckout(req.body, req.user)
 
     res.status(201).json({ 

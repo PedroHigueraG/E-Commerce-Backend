@@ -1,4 +1,6 @@
 const { Cart } = require('../models/Cart');
+const { Product } = require('../models/Product');
+const AppError = require('../utils/appError');
 
 const createCart = async (params) => {
 
@@ -10,19 +12,45 @@ const createCart = async (params) => {
 
 const findCartByUserId = async (userId) => {
 
-    const cart = await Cart.findAll({ where: { userId } });
-
-    if (!cart) throw new Error(`Cart for user ${userId} not found`);
+    const cart = await Cart.findAll({
+        where: { user_id: userId },
+        include: [
+            {
+                model: Product,
+                attributes: ['id', 'title', 'price', 'image_url', 'stock'],
+            }
+        ],
+    });
 
     return cart;
 
 }
 
-const updateCart = async (id, params) => {
+const findCartItemByUserAndProduct = async (userId, productId) => {
 
-    const cart = await Cart.findByPk(id);
+    const cartItem = await Cart.findOne({
+        where: { user_id: userId, product_id: productId },
+    });
 
-    if (!cart) throw new Error(`Cart ${id} not found`);
+    return cartItem;
+
+}
+
+const findCartItemByIdAndUser = async (id, userId) => {
+
+    const cartItem = await Cart.findOne({
+        where: { id, user_id: userId },
+    });
+
+    return cartItem;
+
+}
+
+const updateCart = async (id, userId, params) => {
+
+    const cart = await Cart.findOne({ where: { id, user_id: userId } });
+
+    if (!cart) throw new AppError(`Cart item ${id} not found`, 404);
 
     await cart.update(params);
 
@@ -30,21 +58,23 @@ const updateCart = async (id, params) => {
 
 }
 
-const deleteCart = async (id) => {
+const deleteCart = async (id, userId) => {
 
-    const cart = await Cart.findByPk(id);
+    const cart = await Cart.findOne({ where: { id, user_id: userId } });
 
-    if (!cart) throw new Error(`Cart ${id} not found`);
+    if (!cart) throw new AppError(`Cart item ${id} not found`, 404);
 
     await cart.destroy();
 
-    return { message: `Cart ${id} deleted successfully` };
+    return { message: `Cart item ${id} deleted successfully` };
 
 }
 
 module.exports = {
     createCart,
     findCartByUserId,
+    findCartItemByUserAndProduct,
+    findCartItemByIdAndUser,
     updateCart,
     deleteCart,
 };
