@@ -47,4 +47,24 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+// Get authenticated user profile
+const getMe = async (req, res) => {
+
+  try {
+
+    const user = await authService.getMe(req.user.id);
+
+    res.status(200).json(user);
+
+  } catch (error) {
+
+    if (error.isOperational) {
+      res.status(error.statusCode).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: 'Server error fetching user profile', error: error.message });
+    }
+
+  }
+};
+
+module.exports = { register, login, getMe };

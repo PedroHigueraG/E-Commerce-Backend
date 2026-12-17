@@ -52,4 +52,17 @@ const removeItem = async (req, res) => {
 	}
 };
 
-module.exports = { getCart, addItem, updateItem, removeItem };
+const clearCart = async (req, res) => {
+	try {
+		const response = await cartService.clearCart(req.user.id);
+		res.status(200).json(response);
+	} catch (error) {
+		if (error.isOperational) {
+			res.status(error.statusCode).json({ message: error.message });
+		} else {
+			res.status(500).json({ message: 'Server error clearing cart', error: error.message });
+		}
+	}
+};
+
+module.exports = { getCart, addItem, updateItem, removeItem, clearCart };

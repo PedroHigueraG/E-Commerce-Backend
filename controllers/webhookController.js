@@ -5,7 +5,7 @@ const gatewayClient = require('../infrastructure/payment/mercadoPagoClient');
 const handleWebhook = async (req, res) => {
   try {
     const paymentId = req.query['data.id'] || req.query.id || req.body?.data?.id;
-    const topic = req.query.topic || req.body?.type;
+    const topic = req.query.topic || req.query.type || req.body?.type || req.body?.action;
 
     const isValidSignature = gatewayClient.verifyWebhookSignature({
       xSignature: req.headers['x-signature'],
@@ -14,6 +14,12 @@ const handleWebhook = async (req, res) => {
     });
 
     if (!isValidSignature) {
+      console.warn('Rejected MercadoPago webhook: invalid or missing signature', {
+        topic,
+        paymentId,
+        hasSignature: Boolean(req.headers['x-signature']),
+        hasRequestId: Boolean(req.headers['x-request-id']),
+      });
       return res.status(401).json({ message: 'Invalid webhook signature' });
     }
 

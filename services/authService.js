@@ -42,7 +42,17 @@ const login = async (params) => {
 
 }
 
+const getMe = async (userId) => {
+
+    const user = await userRepository.findUserById(userId);
+    if (!user) throw new AppError('User not found', 404);
+
+    return user;
+
+}
+
 module.exports = {
     register,
-    login
+    login,
+    getMe,
 };

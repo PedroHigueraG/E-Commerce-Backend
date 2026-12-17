@@ -56,9 +56,15 @@ const removeItem = async (id, userId) => {
     return cartRepository.deleteCart(id, userId);
 };
 
+const clearCart = async (userId) => {
+    await cartRepository.clearCartByUserId(userId);
+    return { message: 'Cart cleared successfully' };
+};
+
 module.exports = {
     getCart,
     addItem,
     updateItem,
     removeItem,
+    clearCart,
 };

@@ -189,7 +189,20 @@ const processPaymentWebhook = async (paymentId) => {
     });
 };
 
+const getUserOrders = async (userId) => {
+    return orderRepository.findOrdersByUserId(userId);
+};
+
+const getOrderById = async (orderId, userId) => {
+    const order = await orderRepository.findOrderByIdAndUser(orderId, userId);
+    if (!order) throw new AppError('Order not found', 404);
+
+    return order;
+};
+
 module.exports = {
     createCheckout,
     processPaymentWebhook,
+    getUserOrders,
+    getOrderById,
 };

@@ -11,4 +11,10 @@ const createCheckoutSchema = z.object({
   })
 });
 
-module.exports = { createCheckoutSchema };
+const orderIdSchema = z.object({
+  params: z.object({
+    id: z.uuid("Invalid order ID"),
+  })
+});
+
+module.exports = { createCheckoutSchema, orderIdSchema };

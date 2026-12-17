@@ -5,9 +5,25 @@ const client = new MercadoPagoConfig({
     accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN
 });
 
+const buildNotificationUrl = (rawUrl) => {
+    if (!rawUrl) return undefined;
+
+    try {
+        const parsed = new URL(rawUrl);
+        if (!parsed.searchParams.has('source_news')) {
+            parsed.searchParams.set('source_news', 'webhooks');
+        }
+        return parsed.toString();
+    } catch {
+        return rawUrl;
+    }
+};
+
 const createCheckout = async (preferenceItems, externalReference) => {
     
     const preference = new Preference(client);
+    const notificationUrl = buildNotificationUrl(process.env.MERCADOPAGO_NOTIFICATION_URL);
+
     const preferenceResponse = await preference.create({
         body: {
             items: preferenceItems,
@@ -18,7 +34,7 @@ const createCheckout = async (preferenceItems, externalReference) => {
                 pending: process.env.MERCADOPAGO_PENDING_URL
             },
             //auto_return: "approved",
-            notification_url: process.env.MERCADOPAGO_NOTIFICATION_URL
+            ...(notificationUrl && { notification_url: notificationUrl })
         }
     });
 
