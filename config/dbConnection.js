@@ -14,14 +14,11 @@ const sequelize = new Sequelize(
     }
 );
 
-sequelize.authenticate()
-    .then(() => {
-        console.log('✅ PostgreSQL database connected successfully!');
-    })
-    .catch((error) => {
-        console.error('❌ Unable to connect to the database:', error);
-    });
-
 models(sequelize);
 
-module.exports = { sequelize };
+const connectDB = async () => {
+    await sequelize.authenticate();
+    console.log('✅ PostgreSQL database connected successfully!');
+};
+
+module.exports = { sequelize, connectDB };
